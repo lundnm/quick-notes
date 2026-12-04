@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Capture a note hands-free and glance at recent ones.">
+  <meta name="mrbd-web-app-capable" content="yes">
+  <meta name="application-name" content="Quick Notes">
+  <title>Quick Notes</title>
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="app" class="shell">
+    <section class="screen" data-screen="home" aria-labelledby="home-title">
+      <header class="head">
+        <h1 id="home-title">Quick Notes</h1>
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+      </header>
+      <div class="content">
+        <nav class="list" aria-label="Notes">
+          <button type="button" class="item" id="new-note" data-go="editor">New note</button>
+          <button type="button" class="item" id="recent" data-go="recent">Recent notes <span class="meta" id="recent-count"></span></button>
+        </nav>
+      </div>
+    </section>
+
+    <section class="screen" data-screen="editor" aria-labelledby="editor-title" hidden>
+      <header class="head">
+        <h1 id="editor-title">New note</h1>
+        <p class="sub">Select the field, then write or speak.</p>
+      </header>
+      <div class="content editor">
+        <div class="field">
+          <label for="note-text">Note</label>
+          <textarea id="note-text" rows="3" placeholder="Write or speak a note"></textarea>
+        </div>
+        <button type="button" class="item save" id="save" disabled>Save</button>
+      </div>
+    </section>
+
+    <section class="screen" data-screen="recent" aria-labelledby="recent-title" hidden>
+      <header class="head">
+        <h1 id="recent-title">Recent</h1>
+      </header>
+      <div class="content">
+        <ul class="list" id="notes-list" aria-label="Recent notes"></ul>
+        <p class="empty" id="empty" hidden>No notes yet. Go back and add one.</p>
+      </div>
+    </section>
+
+    <section class="screen" data-screen="detail" aria-labelledby="detail-title" hidden>
+      <header class="head">
+        <h1 id="detail-title">Note</h1>
+        <p class="sub" id="detail-date"></p>
+      </header>
+      <div class="content detail">
+        <p class="note-body" id="detail-text"></p>
+        <button type="button" class="item danger" id="delete">Delete note</button>
+      </div>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

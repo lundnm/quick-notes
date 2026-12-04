@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "name": "Quick Notes",
+  "description": "Example fixture: capture a note hands-free, glance at recent ones.",
+  "appearance": {
+    "theme_color": "#2F7DD1",
+    "icon": {
+      "src": "../icon.png",
+      "type": "monochrome"
+    }
+  }
+}
