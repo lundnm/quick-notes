@@ -1,136 +1,380 @@
-/* Studio base styles for Meta Ray-Ban Display (additive, 600×600, no cursor).
-   Rules baked in here (see docs/PLATFORM.md):
-   - Unlit black canvas: black pixels are transparent on the glasses.
-   - Bright, high-luminance text. Dark text is invisible.
-   - Bounded surfaces instead of full-screen bright backgrounds.
-   - Layout derives from the viewport; 600×600 is a validation target, not a constant.
-   - Focus is the cursor: always visible, more than color alone.
-   - Keep controls away from the display edges. */
+/* Quick Notes v2 "Thought Stream": light on glass.
+   Additive display: #000 is see-through, so everything here is light — thin
+   glowing strokes, bright type, no filled panel larger than a card.
+   Sizes come from --u (1% of the real short side, set by app.js) with a vmin
+   fallback, and the app height from --app-h (calculator BUG-1 lesson). */
 
 :root {
-  --fg: #ffffff;
-  --fg-2: rgba(255, 255, 255, 0.8);
-  --fg-3: rgba(255, 255, 255, 0.62);
-  --accent: #7fd3ff;
-  --good: #7dffb2;
-  --warn: #ffd166;
-  --bad: #ff8f8f;
-  --surface: rgba(255, 255, 255, 0.1);
-  --surface-line: rgba(255, 255, 255, 0.24);
-  --surface-focus: rgba(255, 255, 255, 0.2);
-  --focus: #ffffff;
+  --u: 1vmin;
+  --ice: #eafcff;
+  --cyan: #5fe3ff;
+  --cyan-2: rgba(95, 227, 255, 0.72);
+  --cyan-3: rgba(95, 227, 255, 0.38);
+  --cyan-glow: rgba(95, 227, 255, 0.55);
+  --amber: #ffdc8f;
+  --amber-glow: rgba(255, 190, 80, 0.85);
+  --dim: rgba(220, 245, 255, 0.78);
 
-  --pad: clamp(18px, 4.5vmin, 30px);
-  --gap: clamp(8px, 2vmin, 14px);
-  --radius: clamp(14px, 3.6vmin, 22px);
+  --pad: max(16px, calc(var(--u) * 4.4));
+  --gap: max(8px, calc(var(--u) * 2));
 
-  --t-hero: clamp(34px, 7.4vmin, 46px);
-  --t-title: clamp(26px, 5.4vmin, 34px);
-  --t-body: clamp(20px, 4.2vmin, 26px);
-  --t-small: clamp(18px, 3.4vmin, 21px);
+  --t-hero: max(26px, calc(var(--u) * 5.4));
+  --t-body: max(21px, calc(var(--u) * 4.1));
+  --t-read: max(24px, calc(var(--u) * 4.6));
+  --t-small: max(18px, calc(var(--u) * 3.1));
+  --font: "SF Pro Display", "Segoe UI Variable Display", "Roboto Flex", ui-sans-serif, system-ui, -apple-system, Roboto, sans-serif;
 }
 
 * { box-sizing: border-box; }
 
-html, body, #app { inline-size: 100%; block-size: 100%; }
+html, body { margin: 0; background: #000; }
+html, body, #app { inline-size: 100%; min-block-size: var(--app-h, 100vh); block-size: var(--app-h, 100vh); }
 
 body {
-  margin: 0;
-  min-inline-size: 0;
-  background: #000;
-  color: var(--fg);
-  font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: var(--ice);
+  font-family: var(--font);
   font-size: var(--t-body);
-  line-height: 1.3;
+  line-height: 1.28;
   -webkit-font-smoothing: antialiased;
   overflow: hidden;
 }
 
-/* One screen at a time. Each screen: header + one flexible scroll region. */
 .shell { position: relative; }
 .screen {
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  gap: var(--gap);
   inline-size: 100%;
-  block-size: 100%;
+  block-size: var(--app-h, 100vh);
   padding: var(--pad);
+  gap: var(--gap);
+  animation: enter 260ms cubic-bezier(.2,.7,.2,1) both;
 }
 .screen[hidden] { display: none; }
+@keyframes enter { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: none; } }
 
-.head h1 { margin: 0; font-size: var(--t-title); font-weight: 650; letter-spacing: -0.01em; }
-.head .sub { margin: 4px 0 0; font-size: var(--t-small); color: var(--fg-3); }
+/* ---------- top bar ---------- */
+.topbar { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; min-block-size: 1.4em; }
+.brand {
+  margin: 0;
+  font-size: var(--t-small);
+  font-weight: 650;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--cyan);
+  text-shadow: 0 0 10px var(--cyan-glow);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.status {
+  margin: 0;
+  font-size: var(--t-small);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity 200ms, transform 200ms;
+}
+.status.show { opacity: 1; transform: none; }
+.status:empty { display: none; }
+.status[data-kind="good"] { color: #8affc8; text-shadow: 0 0 10px rgba(110, 255, 190, 0.6); }
+.status[data-kind="good"]::before { content: "✓ "; }
+.status[data-kind="bad"] { color: var(--amber); text-shadow: 0 0 10px var(--amber-glow); }
+.status[data-kind="bad"]::before { content: "! "; }
+.status[data-kind="warn"] { color: var(--amber); }
 
-.content { min-block-size: 0; display: grid; }
+/* ================= HOME ================= */
+.home { grid-template-rows: auto minmax(0, 1fr) auto auto; justify-items: center; }
 
-/* The single vertical scroll owner on a screen. */
-.list {
+/* The capture core: a ring of light. The textarea IS the ring, so one select
+   opens the composer (AC-1). Decorations sit behind it and never cover it. */
+.core {
+  --d: min(calc(var(--u) * 42), 100%);
+  position: relative;
+  align-self: center;
+  inline-size: var(--d);
+  aspect-ratio: 1;
+  max-block-size: 100%;
   display: grid;
-  align-content: start;
-  gap: var(--gap);
+  place-items: center;
+}
+.core > * { grid-area: 1 / 1; }
+
+.core-halo {
+  inline-size: 100%; block-size: 100%;
+  border-radius: 50%;
+  border: 1.5px dashed var(--cyan-3);
+  animation: spin 40s linear infinite;
+}
+.core-orbit {
+  position: relative;
+  inline-size: 100%; block-size: 100%;
+  border-radius: 50%;
+  animation: spin 7s linear infinite;
+}
+.core-orbit i {
+  position: absolute;
+  inset-block-start: -5px;
+  inset-inline-start: calc(50% - 5px);
+  inline-size: 10px; block-size: 10px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 10px 3px var(--cyan), 0 0 24px 8px var(--cyan-glow);
+}
+.core-breath {
+  inline-size: 80%; block-size: 80%;
+  border-radius: 50%;
+  box-shadow: 0 0 calc(var(--u) * 4) calc(var(--u) * 0.6) var(--cyan-glow), inset 0 0 calc(var(--u) * 3) rgba(95, 227, 255, 0.35);
+  animation: breathe 4.2s ease-in-out infinite;
+}
+.core-ripple {
+  inline-size: 80%; block-size: 80%;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  opacity: 0;
+}
+.core-ripple.go { animation: ripple 700ms cubic-bezier(.2,.7,.2,1); }
+
+.core-label {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  text-align: center;
+  pointer-events: none;
+}
+.core-label b {
+  font-size: var(--t-hero);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: #fff;
+  text-shadow: 0 0 14px var(--cyan-glow);
+}
+.core-label small {
+  font-size: var(--t-small);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+.core-field {
+  position: relative;
+  z-index: 1;
+  inline-size: 80%; block-size: 80%;
+  margin: 0;
+  padding: 24% 14%;
+  border-radius: 50%;
+  border: 2px solid var(--cyan-2);
+  background: transparent;
+  color: #fff;
+  caret-color: transparent;
+  font: inherit;
+  font-size: var(--t-small);
+  line-height: 1.25;
+  text-align: center;
+  resize: none;
+  overflow: hidden;
+  outline: none;
+  transition: border-color 180ms, box-shadow 180ms, transform 220ms cubic-bezier(.2,.7,.2,1);
+}
+.core-field:focus {
+  border: 3px solid #fff;
+  outline: 2px solid var(--cyan);
+  outline-offset: 5px;
+  box-shadow: 0 0 22px 4px var(--cyan-glow), inset 0 0 18px rgba(95, 227, 255, 0.4);
+  transform: scale(0.95);
+}
+.core:has(.core-field:focus) .core-breath { animation-duration: 2.2s; }
+.core:has(.core-field:focus) .core-orbit { animation-duration: 3.5s; }
+.core-field.has-text { background: rgba(0, 0, 0, 0); }
+.core:has(.has-text) .core-label,
+.core.streaking .core-label { visibility: hidden; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes breathe { 0%, 100% { opacity: 0.45; transform: scale(0.97); } 50% { opacity: 1; transform: scale(1.03); } }
+@keyframes ripple { 0% { opacity: 0.9; transform: scale(0.95); } 100% { opacity: 0; transform: scale(1.35); } }
+
+/* Glance line (AC-4) */
+.glance {
+  inline-size: min(100%, calc(var(--u) * 84));
+  text-align: center;
+  display: grid;
+  gap: 2px;
+}
+.glance p { margin: 0; }
+.glance-tag {
+  font-size: var(--t-small);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--cyan-2);
+  min-block-size: 1.2em;
+}
+.glance.pinned .glance-tag { color: var(--amber); font-weight: 700; text-shadow: 0 0 10px var(--amber-glow); }
+.glance-text {
+  font-size: var(--t-body);
+  font-weight: 500;
+  color: #fff;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.glance.none .glance-text { color: var(--dim); }
+.glance-age { font-size: var(--t-small); color: var(--dim); }
+
+/* Stream button */
+.stream-btn {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+  min-block-size: 56px;
+  padding: 8px 28px;
+  border: 1.5px solid var(--cyan-3);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ice);
+  font: inherit;
+  font-size: var(--t-body);
+  letter-spacing: 0.08em;
+  transition: border-color 160ms, box-shadow 160ms, transform 160ms;
+}
+.stream-dot { color: var(--cyan); }
+.stream-count { display: inline-block; font-weight: 700; color: var(--cyan); font-variant-numeric: tabular-nums; }
+.stream-count.bump { animation: bump 520ms cubic-bezier(.2,.7,.2,1) 380ms; }
+@keyframes bump { 0% { transform: scale(1); } 35% { transform: scale(1.5); color: #fff; text-shadow: 0 0 14px #fff; } 100% { transform: scale(1); } }
+.stream-btn:focus {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+  border-color: #fff;
+  box-shadow: 0 0 18px 2px var(--cyan-glow);
+  transform: scale(1.04);
+}
+
+/* Save streak ghost card (app.js streak()). pointer-events off; removed after ~0.8 s. */
+.ghost {
+  position: fixed;
+  z-index: 5;
+  inline-size: min(calc(var(--u) * 70), 86vw);
+  padding: 16px 22px;
+  border: 2px solid var(--cyan);
+  border-radius: 18px;
+  background: rgba(95, 227, 255, 0.08);
+  box-shadow: 0 0 26px 4px var(--cyan-glow);
+  color: #fff;
+  font-size: var(--t-body);
+  text-align: center;
+  pointer-events: none;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  will-change: transform, opacity;
+}
+
+/* ================= STREAM ================= */
+.stream { grid-template-rows: auto minmax(0, 1fr); }
+.tunnel {
+  position: relative;
   min-block-size: 0;
   overflow-y: auto;
-  padding: 6px; /* room for the focus ring inside the scroller */
-  margin: -6px;
   scrollbar-width: none;
+  /* fade the far cards into the dark */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 16%, #000 84%, transparent 100%);
+          mask-image: linear-gradient(to bottom, transparent 0, #000 16%, #000 84%, transparent 100%);
 }
-.list::-webkit-scrollbar { display: none; }
-
-/* Interactive rows. Native <button>/<a> keep browser spatial navigation working. */
-.item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+.tunnel::-webkit-scrollbar { display: none; }
+.cards {
+  list-style: none;
+  margin: 0;
+  /* lets the first and last card reach the centre */
+  padding: calc(var(--app-h, 100vh) * 0.22) calc(var(--u) * 3);
+  display: grid;
+  gap: max(10px, calc(var(--u) * 2.2));
+}
+.card {
+  display: grid;
+  gap: 6px;
   inline-size: 100%;
-  min-block-size: 64px;
-  padding: 12px 20px;
-  border: 2px solid var(--surface-line);
-  border-radius: var(--radius);
-  background: var(--surface);
-  color: var(--fg);
+  padding: 14px 20px;
+  border: 1.5px solid var(--cyan-3);
+  border-radius: 18px;
+  background: rgba(95, 227, 255, 0.05);
+  color: var(--ice);
   font: inherit;
-  font-size: var(--t-body);
   text-align: start;
-  text-decoration: none;
-  cursor: default;
+  transform-origin: 50% 50%;
+  transition: border-color 160ms, box-shadow 160ms, background-color 160ms;
 }
-.item .meta { margin-inline-start: auto; color: var(--fg-3); font-size: var(--t-small); }
-
-/* No mouse on the glasses, so every focus is "keyboard" focus: style :focus
-   directly rather than relying on :focus-visible heuristics. */
-:where(button, a, input, select, textarea, [tabindex]):focus,
-.item:focus {
-  outline: 3px solid var(--focus);
+.card-text {
+  font-size: var(--t-body);
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.card-meta { font-size: var(--t-small); color: var(--dim); letter-spacing: 0.04em; }
+.card.pinned { border-color: rgba(255, 220, 143, 0.7); border-inline-start: 5px solid var(--amber); }
+.card.pinned .card-meta { color: var(--amber); }
+.card:focus {
+  outline: 2px solid #fff;
   outline-offset: 3px;
-  background: var(--surface-focus);
-  border-color: var(--focus);
+  border-color: #fff;
+  background: rgba(95, 227, 255, 0.12);
+  box-shadow: 0 0 24px 3px var(--cyan-glow);
 }
+.card.pinned:focus { border-inline-start-color: var(--amber); box-shadow: 0 0 24px 3px var(--amber-glow); }
+.card:focus .card-text { color: #fff; }
+.empty { margin: 0; align-self: center; text-align: center; font-size: var(--t-body); color: var(--ice); padding-block-start: 30%; }
+.empty small { font-size: var(--t-small); color: var(--dim); }
 
-/* Text fields open the system composer on the glasses. */
-.field { display: grid; gap: 6px; }
-.field label { font-size: var(--t-small); color: var(--fg-2); }
-.field input,
-.field textarea {
-  inline-size: 100%;
-  padding: 12px 16px;
-  border: 2px solid var(--surface-line);
-  border-radius: var(--radius);
-  background: var(--surface);
-  color: var(--fg);
+/* ================= DETAIL ================= */
+.detail { grid-template-rows: auto minmax(0, 1fr) auto; }
+.pin-tag { margin: 0; font-size: var(--t-small); font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--amber); text-shadow: 0 0 10px var(--amber-glow); white-space: nowrap; }
+.reader {
+  min-block-size: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding: 10px 14px;
+  margin: 0 -6px;
+  border-inline-start: 2px solid var(--cyan-3);
+  border-radius: 6px;
+}
+.reader::-webkit-scrollbar { display: none; }
+.note-body.short { font-size: max(28px, calc(var(--u) * 6)); line-height: 1.25; font-weight: 500; }
+.reader:focus { outline: 2px solid var(--cyan); outline-offset: 2px; border-inline-start-color: #fff; }
+.note-body { margin: 0; font-size: var(--t-read); line-height: 1.35; color: #fff; overflow-wrap: anywhere; white-space: pre-wrap; }
+.actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); padding-inline: 4px; }
+.act {
+  min-block-size: 58px;
+  padding: 8px 14px;
+  border: 1.5px solid var(--cyan-3);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ice);
   font: inherit;
   font-size: var(--t-body);
-  resize: none;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  transition: border-color 160ms, box-shadow 160ms, transform 160ms, color 160ms;
 }
-.field ::placeholder { color: var(--fg-3); }
+.act[hidden] { display: none; }
+.act:focus { outline: 2px solid #fff; outline-offset: 3px; border-color: #fff; box-shadow: 0 0 18px 2px var(--cyan-glow); transform: scale(1.04); }
+.danger { color: #ffd1c4; }
+.danger.armed {
+  border: 2.5px solid var(--amber);
+  color: var(--amber);
+  font-size: max(18px, calc(var(--u) * 3.3));
+  box-shadow: 0 0 20px 3px var(--amber-glow);
+  animation: arm 1s ease-in-out infinite;
+}
+.danger.armed::before { content: "⚠ "; }
+.danger.armed:focus { outline-color: var(--amber); }
+@keyframes arm { 50% { box-shadow: 0 0 8px 1px var(--amber-glow); } }
 
-.status { min-block-size: 1.3em; color: var(--good); font-size: var(--t-small); }
-.empty { color: var(--fg-3); font-size: var(--t-body); }
-
-/* ---- Quick Notes ---- */
-.editor { align-content: start; gap: var(--gap); }
-.save { justify-content: center; font-weight: 600; }
-.item:disabled { opacity: 0.45; }
-#notes-list { list-style: none; margin: -6px; }
-.detail { align-content: start; gap: var(--gap); }
-.note-body { margin: 0; font-size: var(--t-body); line-height: 1.35; overflow-wrap: anywhere; }
-.danger { color: var(--bad); justify-content: center; }
+/* ---------- motion budget ---------- */
+.paused *, .paused *::before, .paused *::after { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

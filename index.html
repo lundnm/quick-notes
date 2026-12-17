@@ -3,63 +3,72 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Capture a note hands-free and glance at recent ones.">
+  <meta name="description" content="Pinch once, speak a thought, it's saved. Glance back at what matters.">
   <meta name="mrbd-web-app-capable" content="yes">
   <meta name="application-name" content="Quick Notes">
   <title>Quick Notes</title>
   <link rel="icon" type="image/png" href="favicon.png">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
   <main id="app" class="shell">
-    <section class="screen" data-screen="home" aria-labelledby="home-title">
-      <header class="head">
-        <h1 id="home-title">Quick Notes</h1>
+    <!-- HOME: capture core, glance line, Stream -->
+    <section class="screen home" data-screen="home" aria-labelledby="home-title">
+      <header class="topbar">
+        <h1 id="home-title" class="brand">Quick Notes</h1>
         <p class="status" id="status" role="status" aria-live="polite"></p>
       </header>
-      <div class="content">
-        <nav class="list" aria-label="Notes">
-          <button type="button" class="item" id="new-note" data-go="editor">New note</button>
-          <button type="button" class="item" id="recent" data-go="recent">Recent notes <span class="meta" id="recent-count"></span></button>
-        </nav>
+
+      <div class="core" id="core">
+        <span class="core-halo" aria-hidden="true"></span>
+        <span class="core-orbit" aria-hidden="true"><i></i></span>
+        <span class="core-breath" aria-hidden="true"></span>
+        <span class="core-ripple" id="ripple" aria-hidden="true"></span>
+        <label class="core-label" for="note-text">
+          <b>Note</b>
+          <small>pinch &amp; speak</small>
+        </label>
+        <textarea id="note-text" class="core-field" rows="2" aria-label="New note: write or speak" autocomplete="off" spellcheck="false"></textarea>
+      </div>
+
+      <div class="glance" id="glance">
+        <p class="glance-tag" id="glance-tag"></p>
+        <p class="glance-text" id="glance-text">No notes yet</p>
+        <p class="glance-age" id="glance-age"></p>
+      </div>
+
+      <button type="button" class="stream-btn" id="stream" data-go="stream">
+        <span class="stream-word">Stream</span><span class="stream-dot" aria-hidden="true">·</span><span class="stream-count" id="stream-count">0</span>
+      </button>
+    </section>
+
+    <!-- STREAM: depth carousel -->
+    <section class="screen stream" data-screen="stream" aria-labelledby="stream-title" hidden>
+      <header class="topbar">
+        <h1 id="stream-title" class="brand">Stream <span id="stream-title-count"></span></h1>
+        <p class="status" id="stream-status" role="status" aria-live="polite"></p>
+      </header>
+      <div class="tunnel" id="tunnel">
+        <ul class="cards" id="notes-list" aria-label="All notes"></ul>
+        <p class="empty" id="empty" hidden>No notes yet.<br><small>Back, then pinch the ring.</small></p>
       </div>
     </section>
 
-    <section class="screen" data-screen="editor" aria-labelledby="editor-title" hidden>
-      <header class="head">
-        <h1 id="editor-title">New note</h1>
-        <p class="sub">Select the field, then write or speak.</p>
+    <!-- DETAIL: full note -->
+    <section class="screen detail" data-screen="detail" aria-labelledby="detail-date" hidden>
+      <header class="topbar">
+        <h1 id="detail-date" class="brand"></h1>
+        <p class="pin-tag" id="detail-pin" hidden>◆ Pinned</p>
       </header>
-      <div class="content editor">
-        <div class="field">
-          <label for="note-text">Note</label>
-          <textarea id="note-text" rows="3" placeholder="Write or speak a note"></textarea>
-        </div>
-        <button type="button" class="item save" id="save" disabled>Save</button>
-      </div>
-    </section>
-
-    <section class="screen" data-screen="recent" aria-labelledby="recent-title" hidden>
-      <header class="head">
-        <h1 id="recent-title">Recent</h1>
-      </header>
-      <div class="content">
-        <ul class="list" id="notes-list" aria-label="Recent notes"></ul>
-        <p class="empty" id="empty" hidden>No notes yet. Go back and add one.</p>
-      </div>
-    </section>
-
-    <section class="screen" data-screen="detail" aria-labelledby="detail-title" hidden>
-      <header class="head">
-        <h1 id="detail-title">Note</h1>
-        <p class="sub" id="detail-date"></p>
-      </header>
-      <div class="content detail">
+      <div class="reader" id="reader" role="region" aria-label="Note text">
         <p class="note-body" id="detail-text"></p>
-        <button type="button" class="item danger" id="delete">Delete note</button>
+      </div>
+      <div class="actions">
+        <button type="button" class="act" id="pin">Pin</button>
+        <button type="button" class="act danger" id="delete">Delete</button>
       </div>
     </section>
   </main>
-  <script src="app.js"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>
