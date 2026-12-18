@@ -49,6 +49,16 @@ body {
   animation: enter 260ms cubic-bezier(.2,.7,.2,1) both;
 }
 .screen[hidden] { display: none; }
+/* r3 status line (AC-11): every screen starts below it; Thought Stream type
+   and glow, dimmer than the glance line. */
+.screen { padding-block-start: max(var(--pad), var(--sl-room)); }
+.sl {
+  --sl-font: var(--font);
+  --sl-weight: 400;
+  --sl-tracking: 0.12em;
+  --sl-color: rgba(200, 240, 255, 0.5);
+  --sl-glow: 0 0 8px rgba(95, 227, 255, 0.3);
+}
 @keyframes enter { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: none; } }
 
 /* ---------- top bar ---------- */

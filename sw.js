@@ -7,8 +7,8 @@
 const PREFIX = 'example-quick-notes-';
 // Bump on every deploy that changes a precached file; activation deletes only
 // older example-quick-notes- caches.
-const CACHE = `${PREFIX}v3`;
-const SHELL = ['./', './style.css?v=3', './app.js?v=3', './favicon.png'];
+const CACHE = `${PREFIX}v4`;
+const SHELL = ['./', './style.css?v=4', './app.js?v=4', './status-line.css?v=1', './status-line.js?v=1', './favicon.png'];
 const TIMEOUT_MS = 3000;
 const scoped = (p) => new URL(p, self.registration.scope).href;
 
